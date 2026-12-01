@@ -24,6 +24,14 @@ from .sources import (
     _get,
 )
 
+# blocked internet traffic by the port it tried, top ones only: a month of scans reaches more port/protocol pairs
+# than Loki returns from one query (50,000 series)
+# each internet line's uptime over the period. One line can have several series: UniFi gives it a new ID after some
+# updates and changes a label when its load balancing changes; merge them by name, or the figure depends on which
+# series Prometheus happens to list last
+LINE_UPTIME = "avg_over_time((max by (wan_name) (unpoller_wan_uptime_percentage >= 0))[$R:5m])"
+TOP_PORTS = f'topk(8, sum by (dpt, proto) (count_over_time({FW_SYSLOG_IN} | dpt != "" [$R])))'
+
 
 def collect(s: Source):
     d = {}
@@ -37,7 +45,7 @@ def collect(s: Source):
     d["wan_p95"] = s.scalar(f"quantile_over_time(0.95, {rx}[$R:5m]) * 8")
     d["latency_avg"] = s.scalar('avg_over_time(unpoller_site_latency_seconds{subsystem="www"}[$R])')
     d["latency_max"] = s.scalar('max_over_time(unpoller_site_latency_seconds{subsystem="www"}[$R])')
-    up = s.by("avg_over_time((unpoller_wan_uptime_percentage >= 0)[$R:5m])", "wan_name")
+    up = s.by(LINE_UPTIME, "wan_name")
     names = s.by("max_over_time(unpoller_wan_uptime_percentage[$R])", "wan_name")
     d["wans"] = [{"name": n, "uptime": up.get(n)} for n in sorted(names)]
     d["failovers"] = s.scalar(f"sum(count_over_time({WAN_EVENTS} |= `FAILED_OVER` [$R]))", "loki")
@@ -160,7 +168,7 @@ def collect(s: Source):
     # ports only come with the firewall log over syslog
     t0 = s.syslog_start()
     ports = (
-        _sum_by(s.loki_at(f'sum by (dpt, proto) (count_over_time({FW_SYSLOG_IN} | dpt != "" [$R]))', t0 - 1,
+        _sum_by(s.loki_at(TOP_PORTS, t0 - 1,
                           s.end.timestamp()), ("dpt", "proto"))
         if t0 else None
     )
@@ -867,8 +875,9 @@ def _json(line):
         return {}
 
 
-def threat_list(s: Source, limit=30):
-    """Individual IPS events, newest first: when, device, target, severity, blocked or not."""
+def threat_list(s: Source, limit=25):
+    """Individual IPS events, newest first: when, device, target, severity, blocked or not. 25 fit on one page
+    with the section's heading and note; 30 left a row and the note alone on the next."""
     rows = []
     for stream in s.loki_lines(IPS.split(" | json")[0], 1000) or []:
         for ts, line in stream["values"]:

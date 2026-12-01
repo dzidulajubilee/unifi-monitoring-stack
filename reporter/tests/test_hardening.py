@@ -139,3 +139,17 @@ def test_custom_report_cannot_start_in_the_future(monkeypatch):
     for start, end in ((today + dt.timedelta(days=2), today + dt.timedelta(days=5)), (today, today)):
         c.post("/generate", data={"kind": "custom", "start": start.isoformat(), "end": end.isoformat(), "csrf": "t"})
     assert len(queued) == 1 and queued[0][1] < queued[0][2]  # only today's, and it ends after it starts
+
+
+def test_ports_query_asks_loki_for_the_top_ones_only():
+    # a month of scans reaches more port/protocol pairs than Loki returns from one query (50,000 series)
+    from app import collect as C
+
+    assert C.TOP_PORTS.startswith("topk(8, sum by (dpt, proto)") and C.TOP_PORTS.endswith("[$R])))")
+
+
+def test_line_uptime_merges_a_lines_series_by_name():
+    # UniFi gave the same line new IDs and labels during a month; each became its own series
+    from app import collect as C
+
+    assert "max by (wan_name)" in C.LINE_UPTIME and "[$R:5m]" in C.LINE_UPTIME

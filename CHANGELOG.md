@@ -4,6 +4,15 @@ Releases are tagged `vX.Y.Z` on GitHub. Changes on `main` that aren't in a relea
 
 ## Unreleased
 
+- **Reports, fixed**: the summary's uptime for the main internet line could change each time a report was made
+  (99.87%, 99.98% or 100% for the same month). UniFi had given the line a new ID during the month and briefly
+  changed its load-balancing label, so it had three series and the report used whichever came last. They're now
+  merged by line name, which also makes the summary match the internet lines table.
+- **Reports, fixed**: *Ports the internet tried most* was missing from monthly and quarterly reports: a month of
+  scans reaches more port and protocol pairs than Loki returns in one query, so the query failed (shown as one
+  figure that couldn't be fetched). The reporter now asks Loki for the top ports only.
+- **Reports, page layout**: the threats table lists the newest 25 instead of 30, so it fits on one page with its
+  heading and note instead of leaving one row on a page of its own.
 - **Reports and Access Points dashboard, fixed**: access point traffic showed 0 B. A UniFi update stopped filling
   the device-wide byte counters for access points (they read 0); traffic now comes from the per-Wi-Fi-network
   counters, which add up to the same figure. Reports made since the update undercount it: weekly ones show 0 B,
