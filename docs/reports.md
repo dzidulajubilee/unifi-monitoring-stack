@@ -49,8 +49,23 @@ are read from the server when a report is made, from the history it keeps itself
 
 | Server | Address | Password |
 |---|---|---|
-| Pi-hole v6 | Its web interface, e.g. `http://10.0.0.53` | An app password: Settings → Web interface / API (expert mode) → Configure app password. Pi-hole shows it once |
+| Pi-hole v6 | Its web interface, e.g. `http://10.0.0.53` | An app password, made as below |
 | Technitium | With its port, e.g. `http://10.0.0.53:5380` (if it redirects to HTTPS on 53443, tick the certificate option) | An API token: Administration → Sessions → Create Token, for a user that can view the dashboard. If it can also view settings, the report can tell blocked answers apart from names that don't exist |
+
+**Making a Pi-hole app password.** The reports sign in with an app password, not the password you use to log in.
+Pi-hole creates and saves it like this:
+
+1. Log in to Pi-hole's web interface and open **Settings → Web interface / API**.
+2. Switch the toggle at the top right of the page from **Basic** to **Expert**, so the button below appears.
+3. Click **Configure app password**. Pi-hole shows a new random password, and under it the password's hash.
+4. Copy the **password**. The hash is what Pi-hole keeps for itself; the reports can't sign in with it.
+5. Click **Enable new app password**. This is the step that saves it: closing the window instead throws it away,
+   and the reports then fail to sign in. Pi-hole may log you out of its web interface; log back in as usual.
+6. In the reports' Settings → **DNS servers**, paste the password into *App password or API token*, click
+   **Test**, then **Save settings**.
+
+Pi-hole shows the password only once. If it's lost, repeat these steps; the new password replaces the old one,
+so update it in the reports' Settings too. Making a new one doesn't change the password you log in with.
 
 Use **Add DNS server** for each one; **Test** checks a server without saving anything, and Save settings
 keeps the changes. The switch next to the heading turns the whole section off without forgetting the servers.

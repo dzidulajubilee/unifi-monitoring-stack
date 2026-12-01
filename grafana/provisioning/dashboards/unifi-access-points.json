@@ -572,7 +572,7 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (name) (sum by (name) (rate(unpoller_device_bytes_total{source=~\"$Controller\", site_name=~\"$Site\", name=~\"$AP\", type=\"uap\"}[5m])) * 8)",
+          "expr": "max by (name) (sum by (name) (rate(unpoller_device_vap_receive_bytes_total{source=~\"$Controller\", site_name=~\"$Site\", name=~\"$AP\"}[5m])) * 8 + sum by (name) (rate(unpoller_device_vap_transmit_bytes_total{source=~\"$Controller\", site_name=~\"$Site\", name=~\"$AP\"}[5m])) * 8)",
           "legendFormat": "",
           "refId": "H",
           "range": false,
@@ -1046,7 +1046,7 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (name) (rate(unpoller_device_bytes_total{source=~\"$Controller\", site_name=~\"$Site\", name=~\"$AP\", type=\"uap\"}[$__rate_interval])) * 8",
+          "expr": "sum by (name) (rate(unpoller_device_vap_receive_bytes_total{source=~\"$Controller\", site_name=~\"$Site\", name=~\"$AP\"}[$__rate_interval])) * 8 + sum by (name) (rate(unpoller_device_vap_transmit_bytes_total{source=~\"$Controller\", site_name=~\"$Site\", name=~\"$AP\"}[$__rate_interval])) * 8",
           "legendFormat": "{{name}}",
           "refId": "A",
           "range": true,

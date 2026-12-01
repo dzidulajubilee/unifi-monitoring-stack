@@ -102,8 +102,14 @@ def collect(s: Source):
     # (a new one adopted as "U6 Pro" and then named for its room, say) is one row, not one per name
     names, latest = device_names(s, "uap")
     aps = s.by("max_over_time(sum by (mac) (unpoller_device_radio_stations)[$R:5m])", "mac")
-    # these two only carry the name, so the totals under each of a device's names are added up
-    traffic = _by_device(s.by('sum by (name) (increase(unpoller_device_bytes_total{type="uap"}[$R]))', "name"), names)
+    # traffic from the per-Wi-Fi-network counters: UniFi stopped filling the device-wide byte counters for access
+    # points in a 2026 update (they read 0), while these kept counting and add up to the same figure
+    traffic = s.by(
+        "sum by (mac) (increase(unpoller_device_vap_receive_bytes_total[$R])) + "
+        "sum by (mac) (increase(unpoller_device_vap_transmit_bytes_total[$R]))",
+        "mac",
+    )
+    # this one only carries the name, so the totals under each of a device's names are added up
     reb = _by_device(s.by('sum by (name) (resets(unpoller_device_uptime_seconds{type="uap"}[$R]))', "name"), names)
     sat = s.by("avg_over_time(avg by (mac) (unpoller_device_vap_satisfaction_ratio >= 0)[$R:5m])", "mac")
     util = (

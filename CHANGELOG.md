@@ -2,6 +2,18 @@
 
 Releases are tagged `vX.Y.Z` on GitHub. Changes on `main` that aren't in a release yet go under *Unreleased*.
 
+## Unreleased
+
+- **Reports and Access Points dashboard, fixed**: access point traffic showed 0 B. A UniFi update stopped filling
+  the device-wide byte counters for access points (they read 0); traffic now comes from the per-Wi-Fi-network
+  counters, which add up to the same figure. Reports made since the update undercount it: weekly ones show 0 B,
+  and monthly ones count only the days before the update.
+- **Reports, page layout**: a long Needs attention list could move to page 2 together with the summary above it,
+  leaving page 1 with only the title. The box now splits over the two pages instead; a test covers lists of
+  several lengths.
+- **Docs**: step-by-step instructions for making a Pi-hole app password, in the docs and under Settings → DNS
+  servers.
+
 ## v2.2.0 (2026-11-18)
 
 - **Reports, fixed**: an access point renamed during the period (adopted with its model name, then named for its

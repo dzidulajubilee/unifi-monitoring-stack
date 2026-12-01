@@ -54,7 +54,8 @@ d.table(
      q(f"sum by (name) (rate(unpoller_device_vap_transmit_retries_total{{{A}}}[5m])) / "
        f"(sum by (name) (rate(unpoller_device_vap_transmit_packets_total{{{A}}}[5m])) + "
        f"sum by (name) (rate(unpoller_device_vap_transmit_retries_total{{{A}}}[5m])))", "G"),
-     q(f"sum by (name) (rate(unpoller_device_bytes_total{{{A}, type=\"uap\"}}[5m])) * 8", "H"),
+     q(f"sum by (name) (rate(unpoller_device_vap_receive_bytes_total{{{A}}}[5m])) * 8 + "
+       f"sum by (name) (rate(unpoller_device_vap_transmit_bytes_total{{{A}}}[5m])) * 8", "H"),
      q(f"unpoller_device_uptime_seconds{{{A}}}", "I")],
     w=24, h=11,
     transformations=[
@@ -95,7 +96,8 @@ by_ap = lambda expr: [target(expr, "{{name}}")]
 d.timeseries("Clients per access point", "Connected Wi-Fi devices on each access point.",
              by_ap(f"sum by (name) (unpoller_device_radio_stations{{{A}}})"), decimals=0, legend="list")
 d.timeseries("Traffic per access point", "Wi-Fi traffic through each access point, both directions.",
-             by_ap(f"sum by (name) (rate(unpoller_device_bytes_total{{{A}, type=\"uap\"}}[$__rate_interval])) * 8"),
+             by_ap(f"sum by (name) (rate(unpoller_device_vap_receive_bytes_total{{{A}}}[$__rate_interval])) * 8 + "
+                   f"sum by (name) (rate(unpoller_device_vap_transmit_bytes_total{{{A}}}[$__rate_interval])) * 8"),
              unit="bps", legend="list")
 for band, note in (("2.4", "2.4 GHz reaches further but has only three usable channels, so it fills up first."),
                    ("5", "5 GHz is faster with more channels, but reaches less far through walls.")):

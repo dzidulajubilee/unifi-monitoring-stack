@@ -54,7 +54,10 @@ thead { display: table-header-group; }
 
 /* summary */
 .summary p { margin: 0 0 6pt; max-width: 150mm; font-size: 10.5pt; line-height: 1.55; }
-.attention { margin: 12pt 0 0; padding: 10pt 12pt; border: 1px solid var(--rule-strong); border-radius: 8px; }
+/* clone: a long list splits over two pages, each part boxed; otherwise the renderer moves the box and the
+   summary above it to page 2 whole, leaving page 1 with only the title */
+.attention { margin: 12pt 0 0; padding: 10pt 12pt; border: 1px solid var(--rule-strong); border-radius: 8px;
+  box-decoration-break: clone; }
 .attention h3 { margin-bottom: 4pt; }
 .attention ul { margin: 0; padding-left: 14pt; }
 .attention li { margin: 2pt 0; }

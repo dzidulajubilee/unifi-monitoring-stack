@@ -83,3 +83,28 @@ def test_report_renders_without_layout_problems(monkeypatch, tmp_path, size, kin
     assert pages == {"full": [], "summary": []}, pages
     for pdf in pdfs.values():
         assert pdf.exists() and pdf.stat().st_size > 10_000
+
+
+
+
+# a busy month's summary and Needs attention list, in the shape of a real one that went wrong: 7 summary
+# paragraphs, then 13 items of one to three lines each, the last few short
+LONG_SUMMARY = [f"Summary paragraph {i}: " + "the network carried on as usual for most of the month " * (1 + i % 3)
+                for i in range(7)]
+LONG_ATTENTION = [f"Item {i}: " + "Access point Example {i} restarted and devices nearby saw a weak signal " * n
+                  for i, n in enumerate([1, 2, 1, 2, 3, 2, 2, 2, 1, 1, 3, 1, 1])]
+
+
+@pytest.mark.parametrize("cut", range(0, 6))
+def test_a_long_summary_flows_on_from_page_one(monkeypatch, tmp_path, cut):
+    # a bordered Needs attention box that overran page 1 by a little used to move to page 2 whole, with the summary
+    # above it, leaving page 1 with only the title. How far it overruns decides whether it happens, so the list is
+    # tried at several lengths
+    patch(monkeypatch, "huge")
+    monkeypatch.setattr(B, "attention", lambda *a, **k: LONG_ATTENTION[: len(LONG_ATTENTION) - cut])
+    monkeypatch.setattr(B, "summary", lambda *a, **k: list(LONG_SUMMARY))
+    real = B.report_path
+    monkeypatch.setattr(B, "report_path", lambda *a: tmp_path / real(*a).name)
+    start, end = (dt.datetime.combine(x, dt.time(), config.TZ) for x in PERIODS["monthly"])
+    *_, pages = B.build("monthly", end, start)
+    assert pages == {"full": [], "summary": []}, pages

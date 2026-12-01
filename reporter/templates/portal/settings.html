@@ -172,7 +172,7 @@
       </div>
       <template id="dns-new">{{ dns_row('__i__', {'kind': 'pihole', 'verify': True}) }}</template>
       <button type="button" class="btn quiet" id="dns-add">Add DNS server</button>
-      <div class="hint" style="margin-top:12px">Pi-hole: the address of its web interface, and an app password from Settings → Web interface / API (expert mode) → Configure app password. Technitium: the address with its port, usually :5380 or :53443, and a token from Administration → Sessions → Create Token, for a user that can view the dashboard and settings. Tick the certificate option for a server with a self-signed HTTPS certificate</div>
+      <div class="hint" style="margin-top:12px">Pi-hole: the address of its web interface, and an app password: in Pi-hole open Settings → Web interface / API, switch to Expert, click Configure app password, copy the password (not the hash) and click Enable new app password to save it. Pi-hole shows it only once. Technitium: the address with its port, usually :5380 or :53443, and a token from Administration → Sessions → Create Token, for a user that can view the dashboard and settings. Tick the certificate option for a server with a self-signed HTTPS certificate</div>
     </div>
   </section>
 
